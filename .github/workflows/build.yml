@@ -1,10 +1,10 @@
-name: Build APK
+name: Build
 on:
   push:
   workflow_dispatch:
 
 jobs:
-  apk:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -22,3 +22,19 @@ jobs:
         with:
           name: Transfair-apk
           path: Transfair/app/build/outputs/apk/debug/*.apk
+      - run: gradle testDebugUnitTest
+        working-directory: Transfair
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: tar -xf Transfair-android.zip
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet publish Transfair/windows/Transfair.Receiver -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Transfair-windows
+          path: publish/Transfair.exe
